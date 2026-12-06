@@ -19,6 +19,7 @@ class HMBSwitch extends StatelessWidget {
   final bool? initialValue;
   final FocusNode? focusNode;
   final String labelText;
+  final String? labelSuffix;
   final bool autofocus;
   final bool leadingSpace;
 
@@ -29,6 +30,7 @@ class HMBSwitch extends StatelessWidget {
     required this.labelText,
     required this.initialValue,
     required this.onChanged,
+    this.labelSuffix,
     this.autofocus = false,
     this.focusNode,
     super.key,
@@ -41,7 +43,20 @@ class HMBSwitch extends StatelessWidget {
     children: [
       SwitchListTile(
         focusNode: focusNode,
-        title: Text(labelText),
+        title: labelSuffix == null
+            ? Text(labelText)
+            : Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      labelText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Text(labelSuffix!),
+                ],
+              ),
         value: initialValue ?? false,
         onChanged: onChanged,
       ),

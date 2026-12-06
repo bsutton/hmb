@@ -111,7 +111,7 @@ void main() {
 
     await openReview();
     expect(find.text('Total: ${MoneyEx.dollars(176)}'), findsOneWidget);
-    expect(find.textContaining('Labour:'), findsOneWidget);
+    expect(find.widgetWithText(HMBSwitch, extra.name), findsOneWidget);
     final continueButton = find.widgetWithText(
       HMBButtonPrimary,
       'Continue to invoice',

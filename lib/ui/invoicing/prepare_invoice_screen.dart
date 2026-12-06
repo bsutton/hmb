@@ -262,18 +262,23 @@ class _PrepareInvoiceScreenState extends DeferredState<PrepareInvoiceScreen> {
     ),
   );
 
-  Widget _chargeSwitch(BillingCandidate charge) => HMBSwitch(
-    key: ValueKey(charge.key),
-    leadingSpace: false,
-    labelText:
-        '${_waiverMode ? 'Waive: ' : ''}'
-        '${charge.description} — ${charge.amount}'
-        '${charge.isFuture ? ' (future milestone)' : ''}',
-    initialValue: _selected.contains(charge.key),
-    onChanged: (value) => setState(() {
-      value ? _selected.add(charge.key) : _selected.remove(charge.key);
-    }),
-  );
+  Widget _chargeSwitch(BillingCandidate charge) {
+    final isTime = charge.kind == 'time';
+    final label = isTime
+        ? charge.group
+        : '${charge.description} — ${charge.amount}'
+              '${charge.isFuture ? ' (future milestone)' : ''}';
+    return HMBSwitch(
+      key: ValueKey(charge.key),
+      leadingSpace: false,
+      labelText: '${_waiverMode ? 'Waive: ' : ''}$label',
+      labelSuffix: isTime ? ' — ${charge.amount}' : null,
+      initialValue: _selected.contains(charge.key),
+      onChanged: (value) => setState(() {
+        value ? _selected.add(charge.key) : _selected.remove(charge.key);
+      }),
+    );
+  }
 
   Widget _waiverDetails(BillingWaiver waiver) => HMBFormSection(
     children: [

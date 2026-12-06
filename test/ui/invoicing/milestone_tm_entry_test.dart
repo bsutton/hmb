@@ -25,10 +25,13 @@ void main() {
     tester,
   ) async {
     late MilestoneTmFixture f;
+    const taskName =
+        'Replace damaged floorboards in the upstairs hallway '
+        'and repair the adjoining bedroom threshold';
     await tester.runAsync(() async {
       f = await MilestoneTmFixture.create();
       await f.invoiceMilestone(0);
-      final task = await f.addVariation();
+      final task = await f.addVariation(taskName);
       await f.addLabour(task);
       await f.invoiceMilestone(1);
     });
@@ -55,7 +58,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Review charges'), findsOneWidget);
     expect(find.text('Total: ${MoneyEx.dollars(176)}'), findsOneWidget);
-    expect(find.textContaining('Labour:'), findsOneWidget);
+    final row = find.widgetWithText(HMBSwitch, taskName);
+    final label = tester.widget<Text>(find.text(taskName));
+    expect(label.maxLines, 1);
+    expect(label.overflow, TextOverflow.ellipsis);
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.text(' — ${MoneyEx.dollars(176)}'),
+      ),
+      findsOneWidget,
+    );
     await tester.pageBack();
     await tester.pumpAndSettle();
     await pumpReadOnlyFutureBuilders(tester, find.byType(InvoiceListScreen));

@@ -207,7 +207,7 @@ void main() {
       );
       final labour = tester
           .widgetList<HMBSwitch>(find.byType(HMBSwitch))
-          .firstWhere((control) => control.labelText.contains('Labour:'));
+          .firstWhere((control) => control.labelText == 'Waive: Extra repairs');
       expect(labour.initialValue, isFalse);
       labour.onChanged(true);
       await tester.pumpAndSettle();
@@ -248,7 +248,7 @@ void main() {
     expect(find.byType(PrepareInvoiceScreen), findsOneWidget);
     expect(find.byType(EditMilestonesScreen), findsNothing);
     expect(find.text('Split into milestones'), findsNothing);
-    expect(find.textContaining('Labour: Extra repairs'), findsOneWidget);
+    expect(find.text('Extra repairs'), findsOneWidget);
     expect(find.text(r'Total: $600.00'), findsOneWidget);
     await tester.runAsync(() async {
       expect(await DaoInvoice().getAll(), isEmpty);
