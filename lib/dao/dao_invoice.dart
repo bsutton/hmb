@@ -484,20 +484,32 @@ ORDER BY modified_date DESC
       DaoJob().getEmailsByJob(invoice.jobId);
 
   Future<void> markSent(Invoice invoice) async {
+    final delivered = await db.transaction((txn) async {
+      final current = await getById(invoice.id, txn);
+      if (current == null) {
+        throw InvoiceException('Invoice no longer exists.');
+      }
+      if (!current.sent) {
+        current.sent = true;
+        await update(current, txn);
+      }
+      return current;
+    });
     invoice.sent = true;
+    await syncDelivery(delivered);
+  }
 
-    await update(invoice);
-
-    // Only an uploaded invoice has a remote record to update. Local email
-    // delivery must not require accounting authentication.
+  Future<void> syncDelivery(Invoice invoice) async {
     if (!invoice.isUploaded()) {
       return;
     }
-    final accounting = AccountingAdaptor.get();
-    await accounting.login();
-
-    await accounting.markApproved(invoice);
-    await accounting.markSent(invoice);
+    try {
+      await AccountingAdaptor.get().markSent(invoice);
+    } on XeroException {
+      rethrow;
+    } catch (_) {
+      throw XeroException('Could not connect to Xero to sync delivery.');
+    }
   }
 
   Future<InvoiceLine> addDiscountLine({

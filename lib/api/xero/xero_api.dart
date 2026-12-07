@@ -22,6 +22,7 @@ import '../../util/dart/exceptions.dart';
 import '../external_accounting.dart';
 import 'models/xero_invoice.dart';
 import 'xero_auth.dart';
+import 'xero_delivery_sync.dart';
 import 'xero_void_confirmation.dart';
 
 class XeroApi {
@@ -254,6 +255,25 @@ class XeroApi {
       throw Exception('Error marking invoice as authorised: ${response.body}');
     }
     return response;
+  }
+
+  Future<void> syncDelivery(Invoice invoice) async {
+    final id = invoice.externalInvoiceId!;
+    final tenant = await getTenantId();
+    await syncXeroDelivery(
+      invoiceId: id,
+      read: getInvoice,
+      update: (fields) => http.post(
+        Uri.parse('${_baseUrl}Invoices/${Uri.encodeComponent(id)}'),
+        headers: {
+          'Authorization': 'Bearer ${xeroAuth.accessToken}',
+          'Xero-tenant-id': tenant,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(fields),
+      ),
+    );
   }
 
   /// Mark the invoice in xero as sent.

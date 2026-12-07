@@ -24,7 +24,10 @@ class XeroAccountingAdaptor extends AccountingAdaptor {
 
   @override
   Future<void> markSent(Invoice invoice) async {
-    await xeroApi.markAsSent(invoice);
+    if (!await xeroApi.login()) {
+      throw XeroException('Reconnect Xero to sync the invoice delivery.');
+    }
+    await xeroApi.syncDelivery(invoice);
   }
 
   @override

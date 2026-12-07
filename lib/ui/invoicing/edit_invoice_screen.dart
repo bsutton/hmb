@@ -501,6 +501,13 @@ class _InvoiceEditScreenState extends DeferredState<InvoiceEditScreen> {
                   invoice: details.invoice,
                   onReturned: _reloadInvoiceAndRefresh,
                 ),
+                if (details.invoice.sent && details.invoice.isUploaded())
+                  HMBButtonSecondary(
+                    label: 'Sync delivery to Xero',
+                    hint: 'Update the sent flag in Xero without emailing again',
+                    onPressed: () =>
+                        recordInvoiceDelivery(details.invoice, syncOnly: true),
+                  ),
               ],
             ),
         ],

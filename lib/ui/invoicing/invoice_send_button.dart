@@ -12,6 +12,7 @@
 */
 
 import 'package:material_ui/material_ui.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:strings/strings.dart';
 
 import '../../api/external_accounting.dart';
@@ -143,7 +144,7 @@ class BuildSendButton extends StatelessWidget {
                       body: body,
                       attachmentPaths: attachmentPaths,
                     ),
-                onSent: () => DaoInvoice().markSent(invoice),
+                onSent: () => recordInvoiceDelivery(invoice),
                 canEmail: () => checkInvoiceEmailAvailability(
                   invoice: invoice,
                   prepareBillingContact: () async {
@@ -232,6 +233,33 @@ class BuildSendButton extends StatelessWidget {
       );
     },
   );
+}
+
+Future<void> recordInvoiceDelivery(
+  Invoice invoice, {
+  bool syncOnly = false,
+}) async {
+  try {
+    await BlockingUI().runAndWait(
+      () => syncOnly
+          ? DaoInvoice().syncDelivery(invoice)
+          : DaoInvoice().markSent(invoice),
+    );
+    if (syncOnly) {
+      HMBToast.info('Delivery status synced with Xero.');
+    }
+  } on XeroException catch (error, stack) {
+    HMBToast.error(
+      'Email sent. Xero sync failed. ${error.message} '
+      'Use “Sync delivery to Xero” on the invoice to retry.',
+      acknowledgmentRequired: true,
+    );
+    await Sentry.captureException(error, stackTrace: stack);
+  } catch (_, stack) {
+    const message = 'Email sent, but HMB could not record delivery.';
+    HMBToast.error(message, acknowledgmentRequired: true);
+    await Sentry.captureException(InvoiceException(message), stackTrace: stack);
+  }
 }
 
 Future<Contact?> invoiceGreetingContact({
